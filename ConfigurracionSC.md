@@ -26,8 +26,9 @@ Estas cuentas se crean solo con `npm run demo` sobre la base integrada de demost
 ## Registro y acceso
 
 - **Cliente:** solo datos básicos (nombre, correo, usuario y contraseña). Se crea una cuenta y un registro de cliente vinculado. Entra de inmediato a la tienda, sin aprobación ni documentación. Puede explorar el catálogo, elegir talla y color, guardar su carrito y hacer una compra con pago de tarjeta simulado. No hay cobros bancarios reales.
-- **Proveedor:** solicita acceso con su nombre comercial. El administrador recibe la solicitud en **Solicitudes de acceso** y puede aprobar o rechazar. Al aprobar se crea un proveedor o se vincula uno existente que el administrador seleccione. Desde **Agregar prendas**, envía el cuestionario con sus artículos. Las prendas quedan pendientes y puede adjuntar fotos desde **Mi negocio**.
-- **Administrador:** las cuentas administrativas se crean desde la terminal. **Punto de venta** muestra el directorio, **Solicitudes** permite revisar accesos de proveedores y **Revisar prendas** permite publicar o rechazar propuestas. **Ingresos** muestra el importe bruto por compra y proveedor.
+- **Proveedor:** solicita acceso con su nombre comercial. Al aprobarlo, Administración habilita o revisa el permiso para subir productos. El proveedor puede ver su negocio, enviar prendas autorizadas, consultar ventas atribuidas a su tienda y descargar reportes semanales o mensuales.
+- **Administrador:** las cuentas administrativas se crean desde la terminal. El panel permite consultar tiendas activas, revisar productos y solicitudes de acceso, conceder o revocar permisos de subida, aprobar o negar pagos simulados y descargar reportes de las tiendas activas.
+- **Cliente:** puede obtener cupones disponibles, aplicarlos al carrito y ver el descuento en el resumen. El cupón se redime cuando se aprueba la compra simulada.
 
 Las solicitudes se consultan al abrir la bandeja o al pulsar **Actualizar solicitudes**. No se envían correos, SMS ni avisos externos. Tras aprobar, la persona puede entrar con la contraseña elegida; comunícale tu decisión por el medio habitual.
 
@@ -41,6 +42,9 @@ El arranque aplica `04_accesos.sql`, `05_solicitudes.sql` y `06_tienda.sql`, que
 - `solicitud_acceso`: solicitud, hash de contraseña, estado, fechas y administrador que la revisó.
 - `carrito_item`: cantidades por variante y cuenta de cliente.
 - `venta_simulada`: marca compras de prueba, con una clave que evita duplicarlas al reintentar.
+- `permiso_producto_proveedor`: registra solicitudes y decisiones administrativas para subir productos.
+- `cupon`, `cupon_cliente` y `carrito_cupon`: gestionan cupones obtenidos, aplicados y redimidos.
+- `solicitud_pago.descuento` y `venta.descuento`: conservan el descuento aplicado al aprobar una compra.
 
 La copia conserva los usuarios previos sin asignarles rol, por lo que no pueden acceder hasta una asignación controlada. El registro público crea un cliente nuevo: no vincula compras antiguas únicamente por coincidencia de correo, para evitar atribuir historial ajeno.
 
@@ -56,6 +60,8 @@ Copia `.env.example` como `.env`, establece `DB_MODE=postgres` y configura las v
 - `acceso.js`, `registro.js`, `servidor.js`: autenticación y autorización.
 - `04_accesos.sql`, `05_solicitudes.sql`, `06_tienda.sql`: migraciones.
 - `public/app.css` y `public/app-shell.js`: estética y navegación comunes para todos los módulos.
+- `permisos.js` y `reportes.js`: permisos para productos y reportes DOCX semanales o mensuales según el rol.
+- `10_permisos_proveedor.sql` y `11_cupones.sql`: migraciones de permisos y promociones.
 - `public/tienda.html`, `public/carrito.html`, `public/pago.html`, `public/tienda.js` y `public/tienda.css`: compra del cliente.
 - `tienda.js`: carrito y pago simulado en el servidor.
 - `crear-cuenta.js`: alta local de la primera cuenta administradora.

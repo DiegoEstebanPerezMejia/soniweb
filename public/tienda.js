@@ -4,7 +4,6 @@ const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).
 let catalog=[],cart={items:[],unidades:0,total:0},selectedCategory='Todas',busy=false,paymentId=null;
 let guest=false;
 let guestTransferPending=false;
-let downloadingCatalog = false;
 const guestCartKey='soni_carrito_visitante';
 const guestCartDuration=7*24*60*60*1000;
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -109,37 +108,8 @@ async function changeVariant(id,delta){
 function catalogFilters(){
  return { categoria: selectedCategory === 'Todas' ? '' : selectedCategory, q: $('search').value };
 }
-async function downloadCatalog(){
- if(downloadingCatalog)return;
- const button=$('download-catalog'), status=$('catalog-download-status');
- const query=new URLSearchParams(catalogFilters());
- downloadingCatalog=true;
- button.disabled=true;
- button.textContent='Generando Word…';
- status.textContent='';
- try{
-  const response=await fetch(`/api/portal/cliente/catalogo/word?${query}`);
-  if(response.status===404)throw Error('No hay prendas que coincidan con estos filtros.');
-  if(!response.ok)throw Error('No se pudo descargar el catálogo. Inténtalo de nuevo.');
-  const url=URL.createObjectURL(await response.blob());
-  const link=node('a');
-  link.href=url;
-  link.download='Catalogo-SoniClothes.docx';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
- }catch(error){
-  status.textContent=error instanceof TypeError ? 'No se pudo descargar el catálogo. Inténtalo de nuevo.' : error.message;
- }finally{
-  downloadingCatalog=false;
-  button.textContent='Descargar en Word';
-  button.disabled=!agruparPrendas(catalog,catalogFilters()).length;
- }
-}
 function renderProducts(){
  const groups=agruparPrendas(catalog,catalogFilters());
- $('download-catalog').disabled=downloadingCatalog||!groups.length;
  $('products').replaceChildren();$('product-count').textContent=`${groups.length} prendas`;
  if(!groups.length){$('products').append(node('div','No encontramos prendas con estos filtros. Prueba otra búsqueda.','shop-empty'));return;}
  groups.forEach(variants=>{
@@ -164,7 +134,9 @@ function canCheckout(){
 }
 function renderCart(){
  $('cart-items').replaceChildren();count();$('cart-units').textContent=`${cart.unidades} ${cart.unidades===1?'prenda':'prendas'}`;
- $('subtotal').textContent=$('cart-total').textContent=money(cart.total);
+ $('subtotal').textContent=money(cart.subtotal??cart.total);$('cart-total').textContent=money(cart.total);
+ if($('discount-line')){$('discount-line').hidden=!(Number(cart.descuento)>0);$('discount-total').textContent='− '+money(cart.descuento);}
+ if($('coupon-feedback'))$('coupon-feedback').textContent=cart.cupon?(cart.cupon.aplicable?`${cart.cupon.codigo} aplicado.`:`${cart.cupon.codigo}: no alcanza la compra mínima de ${money(cart.cupon.compra_minima)}.`):'';
  const invalid=!canCheckout();$('checkout-link').classList.toggle('disabled-link',invalid);$('checkout-link').setAttribute('aria-disabled',String(invalid));$('checkout-link').tabIndex=invalid?-1:0;
  if(cart.pendiente)notice('Tu carrito está pendiente de revisión. Consulta Mis compras para ver el estado.');
  else if(cart.items.length>100)notice('Retira algunas prendas para continuar con un máximo de 100 variantes.',true);
@@ -176,9 +148,19 @@ function renderCart(){
   row.append(thumb,info,node('strong',money(Number(i.precio_venta)*i.cantidad)));$('cart-items').append(row);
  });
 }
+async function loadCouponOptions(){
+ const block=$('coupon-block'),select=$('coupon-select'),button=$('apply-coupon');if(!block||!select||!button)return;
+ if(guest){block.hidden=true;return;}
+ try{
+  const coupons=await api('cupones');select.replaceChildren(node('option','Sin cupón'));select.options[0].value='';
+  coupons.filter(c=>c.obtenido&&!c.redimido_en).forEach(c=>{const option=node('option',`${c.codigo} · ${Number(c.porcentaje)}% OFF`);option.value=c.id_cupon;select.append(option);});
+  if(cart.cupon)select.value=String(cart.cupon.id_cupon);
+  button.onclick=async()=>{button.disabled=true;try{cart=await api('carrito/cupon',{id_cupon:select.value||null});renderCart();notice(cart.cupon?.aplicable?'Cupón aplicado al carrito.':cart.cupon?'El cupón necesita una compra mayor para aplicarse.':'Cupón retirado.');}catch(error){notice(error.message,true);}finally{button.disabled=false;}};
+ }catch(error){$('coupon-feedback').textContent=error.message;}
+}
 function renderPayment(){
  if(!cart.items.length){$('payment-layout').hidden=true;notice('Tu carrito está vacío. Vuelve a la tienda para elegir tus prendas.');return;}
- $('payment-items').replaceChildren();cart.items.forEach(i=>{const row=node('div',undefined,'payment-item'),text=node('div');text.append(node('strong',`${i.cantidad} × ${i.nombre}`),node('p',`${i.talla} · ${i.color}`));row.append(text,node('strong',money(i.cantidad*Number(i.precio_venta))));$('payment-items').append(row);});$('payment-total').textContent=money(cart.total);$('pay-button').textContent='Enviar a revisión · '+money(cart.total);
+ $('payment-items').replaceChildren();cart.items.forEach(i=>{const row=node('div',undefined,'payment-item'),text=node('div');text.append(node('strong',`${i.cantidad} × ${i.nombre}`),node('p',`${i.talla} · ${i.color}`));row.append(text,node('strong',money(i.cantidad*Number(i.precio_venta))));$('payment-items').append(row);});$('payment-subtotal').textContent=money(cart.subtotal??cart.total);$('payment-discount-line').hidden=!(Number(cart.descuento)>0);$('payment-discount').textContent='− '+money(cart.descuento);$('payment-total').textContent=money(cart.total);$('pay-button').textContent='Enviar a revisión · '+money(cart.total);
  $('pay-button').disabled=!canCheckout();
  if(cart.pendiente)notice('Tu pago está pendiente. Consulta su estado en Mis compras.');
  else if($('pay-button').disabled)notice('La disponibilidad cambió. Ajusta las cantidades en tu carrito.',true);
@@ -206,10 +188,10 @@ function renderPayment(){
   cart=await api('carrito');
  }
  count();
+ if(page==='carrito')await loadCouponOptions();
  if(page==='tienda'){
   if(!guest)catalog=await api('catalogo');
   $('hero-garment').append(garment('Camisa Oxford','Terracota'));
-  $('download-catalog').onclick=downloadCatalog;
   ['Todas',...new Set(catalog.map(v=>v.categoria))].forEach(category=>{const b=node('button',category);b.type='button';b.setAttribute('aria-pressed',String(category==='Todas'));b.onclick=()=>{selectedCategory=category;document.querySelectorAll('#categories button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderProducts();};$('categories').append(b);});$('search').oninput=renderProducts;renderProducts();
  }else if(page==='carrito'){
   if(!guest&&!cart.ajustado&&canCheckout()&&new URLSearchParams(location.search).get('continuar')==='pago'){

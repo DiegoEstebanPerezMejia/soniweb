@@ -14,7 +14,8 @@ app.use((req,res,next)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','same-origin');
-  res.setHeader('X-Frame-Options','DENY');
+  // The storefront login dialog embeds /login.html from this same origin.
+  res.setHeader('X-Frame-Options','SAMEORIGIN');
   const origin=process.env.APP_ORIGIN || `${req.protocol}://${req.get('host')}`;
   if(['POST','PUT','PATCH','DELETE'].includes(req.method) && req.headers.origin && req.headers.origin!==origin)
     return res.status(403).json({error:'La solicitud no pertenece a esta aplicación.'});
@@ -124,18 +125,19 @@ app.use((req,res,next)=>{
  const rol=req.usuario.rol;
  const portal=rol==='cliente'?'/cliente.html':'/proveedor.html';
  if(rol==='administrador') {
-  const lectura=['/api/pagos-pendientes','/api/directorio','/api/ingresos','/api/revision','/api/solicitudes','/api/proveedores'];
+  const lectura=['/api/pagos-pendientes','/api/directorio','/api/ingresos','/api/revision','/api/solicitudes','/api/proveedores','/api/permisos-productos','/api/reportes/ventas'];
   const permitido=req.method==='GET'&&lectura.includes(req.path) ||
-    req.method==='POST'&&/^\/api\/(pagos-pendientes\/[0-9a-f-]{36}|revision\/\d+|solicitudes\/\d+\/decision)$/.test(req.path);
+    req.method==='POST'&&/^\/api\/(pagos-pendientes\/[0-9a-f-]{36}|revision\/\d+|solicitudes\/\d+\/decision|permisos-productos\/\d+)$/.test(req.path);
   if(req.path.startsWith('/api/')&&!permitido)return res.status(403).json({error:'Esta operación no corresponde a Administración.'});
   if(['/proveedores.html','/catalogo.html','/tienda.html','/carrito.html','/pago.html','/cliente.html','/proveedor.html'].includes(req.path))return res.redirect('/ventas.html');
   return next();
  }
- if(rol==='proveedor' && ((req.method==='GET'&&['/proveedores.html','/supplier.css'].includes(req.path)) ||
+if(rol==='proveedor' && ((req.method==='GET'&&['/proveedores.html','/supplier.css','/supplier-permission.js'].includes(req.path)) ||
   (req.method==='POST'&&req.path==='/api/cuestionarios')))return next();
- const assets=['/portal.css','/portal.js','/app.css','/app-shell.js','/tienda.css','/tienda.js'];
- const api=rol==='cliente'?/^\/api\/portal\/cliente(?:\/ventas\/\d+|\/catalogo(?:\/word)?|\/carrito(?:\/transferir)?|\/pagos|\/checkout)?$/:/^\/api\/portal\/proveedor$/;
- const paginasCliente=['/tienda.html','/carrito.html','/pago.html'];
+ const assets=['/portal.css','/portal.js','/app.css','/app-shell.js','/tienda.css','/tienda.js','/cupones.js','/supplier.css','/supplier-permission.js'];
+ const api=rol==='cliente'?/^\/api\/portal\/cliente(?:\/ventas\/\d+|\/catalogo(?:\/word)?|\/carrito(?:\/transferir|\/cupon)?|\/cupones(?:\/\d+\/obtener)?|\/pagos|\/checkout)?$/:/^\/api\/portal\/proveedor(?:\/permiso)?$|^\/api\/reportes\/ventas$/;
+ const paginasCliente=['/tienda.html','/carrito.html','/pago.html','/cupones.html'];
+ if(rol==='proveedor' && req.method==='GET' && (req.path.startsWith('/vendor/bootstrap/')||req.path.startsWith('/vendor/bootstrap-icons/')))return next();
  if((esLectura(req) && rutaFoto(req))||(rol==='proveedor' && req.method==='PUT' && /^\/api\/portal\/proveedor\/foto\/\d+$/.test(req.path)))return next();
  if(req.path===portal||assets.includes(req.path)||(rol==='cliente'&&(paginasCliente.includes(req.path)||req.path==='/catalogo-prendas.js'))||api.test(req.path))return next();
  if(req.path.startsWith('/api/'))return res.status(403).json({error:'Tu cuenta no tiene acceso a esta sección.'});
@@ -160,7 +162,17 @@ app.get('/api/portal/proveedor',async(req,res,next)=>{
  try {res.json(await db.exclusive(async()=>({
   proveedor:(await db.query('SELECT nombre,telefono,correo FROM proveedor WHERE id_proveedor=$1',[req.usuario.id_proveedor])).rows[0],
   productos:(await db.query(`SELECT p.id_producto,p.nombre,p.marca,c.nombre AS categoria, COALESCE(r.estado,'publicada') AS estado, CASE WHEN f.id_producto IS NOT NULL THEN '/fotos/'||pp.id_proveedor||'/'||p.id_producto END AS foto FROM proveedor_producto pp JOIN producto p USING(id_producto) JOIN categoria c USING(id_categoria) LEFT JOIN propuesta_prenda r ON r.id_producto=p.id_producto LEFT JOIN foto_prenda f ON f.id_producto=p.id_producto AND f.id_proveedor=pp.id_proveedor WHERE pp.id_proveedor=$1 ORDER BY p.nombre`,[req.usuario.id_proveedor])).rows,
-  cuestionarios:(await db.query('SELECT id_cuestionario,fecha FROM cuestionario_proveedor WHERE id_proveedor=$1 ORDER BY fecha DESC',[req.usuario.id_proveedor])).rows
+  cuestionarios:(await db.query('SELECT id_cuestionario,fecha FROM cuestionario_proveedor WHERE id_proveedor=$1 ORDER BY fecha DESC',[req.usuario.id_proveedor])).rows,
+  resumen:(await db.query(`SELECT COUNT(DISTINCT v.id_venta)::INTEGER AS ventas,
+   COALESCE(SUM(d.cantidad),0)::INTEGER AS unidades,
+   COALESCE(SUM(d.cantidad*d.precio_unitario),0)::NUMERIC(14,2) AS importe
+   FROM venta v JOIN detalle_venta d USING(id_venta) WHERE d.proveedor_atribuido=$1`,[req.usuario.id_proveedor])).rows[0],
+  ultimasVentas:(await db.query(`SELECT f.folio,v.fecha,SUM(d.cantidad)::INTEGER AS unidades,
+   SUM(d.cantidad*d.precio_unitario)::NUMERIC(14,2) AS importe,
+   (s.id_venta IS NOT NULL) AS simulada FROM venta v JOIN detalle_venta d USING(id_venta)
+   LEFT JOIN factura f USING(id_venta) LEFT JOIN venta_simulada s USING(id_venta)
+   WHERE d.proveedor_atribuido=$1 GROUP BY v.id_venta,f.folio,v.fecha,s.id_venta
+   ORDER BY v.fecha DESC LIMIT 5`,[req.usuario.id_proveedor])).rows
  })));}catch(e){next(e);}
 });
 const ruta = (method,url,fn) => app[method](url,async(req,res,next)=>{
@@ -170,6 +182,8 @@ require('./registro').instalarAdministracion(app,db,ruta);
 require('./fotos').instalar(app,db,express);
 require('./tienda').instalar(app,db,ruta);
 require('./revision').instalar(db,ruta);
+require('./permisos').instalar(app,db,ruta);
+require('./reportes').instalar(app,db,ruta);
 ruta('get','/api/proveedores',async(req,res)=>res.json((await db.query('SELECT p.*,q.id_cuestionario,q.fecha FROM proveedor p LEFT JOIN cuestionario_proveedor q USING(id_proveedor) ORDER BY p.id_proveedor DESC')).rows));
 app.use((e,req,res,next)=>{ console.error(e.message);res.status(e.status||500).json({error:e.status?e.message:'No se pudo completar la operación.'}); });
 db.iniciar().then(async()=>{
