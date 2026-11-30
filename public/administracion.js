@@ -215,7 +215,7 @@ function renderReview(rows) {
       const decide = async (state) => {
         approve.disabled = deny.disabled = true;
         try {
-          await api('revision/' + item.id_producto, { estado });
+          await api('revision/' + item.id_producto, { estado: state });
           await load();
         } catch (error) {
           status.textContent = error.message;

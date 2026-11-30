@@ -54,7 +54,7 @@ function instalar(app, db, ruta) {
    COALESCE(pp.puede_subir,FALSE) AS puede_subir,
    COALESCE(pp.estado_solicitud,'no_solicitado') AS estado_solicitud,pp.solicitado_en,pp.actualizado_en
    FROM proveedor p JOIN usuario u ON u.id_proveedor=p.id_proveedor AND u.rol='proveedor'
-   LEFT JOIN permiso_producto_proveedor pp USING(id_proveedor)
+   LEFT JOIN permiso_producto_proveedor pp ON pp.id_proveedor=p.id_proveedor
    WHERE u.activo=TRUE ORDER BY (pp.estado_solicitud='pendiente') DESC,p.nombre`)
       ).rows
     );
