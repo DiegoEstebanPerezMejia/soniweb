@@ -1,5 +1,3 @@
-BEGIN;
-
 -- Existing supplier accounts keep their current ability to submit products.
 -- New accounts start without permission and request it from the supplier portal.
 CREATE TABLE IF NOT EXISTS permiso_producto_proveedor (
@@ -15,5 +13,3 @@ CREATE TABLE IF NOT EXISTS permiso_producto_proveedor (
 INSERT INTO permiso_producto_proveedor(id_proveedor,puede_subir,estado_solicitud)
 SELECT id_proveedor,TRUE,'aprobada' FROM proveedor
 ON CONFLICT (id_proveedor) DO NOTHING;
-
-COMMIT;

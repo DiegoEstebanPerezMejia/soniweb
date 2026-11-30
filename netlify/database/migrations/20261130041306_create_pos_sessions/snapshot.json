@@ -1,0 +1,87 @@
+{
+  "version": "8",
+  "dialect": "postgres",
+  "id": "03bbf11d-0ad4-4f94-b529-851f1d9d0cf3",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "isRlsEnabled": false,
+      "name": "sesion_pos",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "clave",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "sesion_pos"
+    },
+    {
+      "type": "bigint",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id_usuario",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "sesion_pos"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "vence",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "sesion_pos"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "vence",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "sesion_pos_vence",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "sesion_pos"
+    },
+    {
+      "columns": [
+        "clave"
+      ],
+      "nameExplicit": false,
+      "name": "sesion_pos_pkey",
+      "schema": "public",
+      "table": "sesion_pos",
+      "entityType": "pks"
+    }
+  ],
+  "renames": []
+}

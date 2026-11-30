@@ -1,5 +1,3 @@
-BEGIN;
-
 -- Las cuentas antiguas conservan sus datos y quedan pendientes de asignación.
 -- No se concede administración automáticamente a ninguna cuenta existente.
 ALTER TABLE usuario ADD COLUMN IF NOT EXISTS rol VARCHAR(20);
@@ -21,4 +19,3 @@ DO $$ BEGIN
 END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_cliente ON usuario(id_cliente) WHERE id_cliente IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_proveedor ON usuario(id_proveedor) WHERE id_proveedor IS NOT NULL;
-COMMIT;
