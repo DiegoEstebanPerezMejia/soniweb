@@ -1,3 +1,4 @@
+-- Almacena el contenido y formato de la foto de una prenda por proveedor.
 CREATE TABLE IF NOT EXISTS foto_prenda (
  id_proveedor BIGINT NOT NULL,
  id_producto BIGINT NOT NULL,

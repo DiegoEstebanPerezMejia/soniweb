@@ -1,1 +1,67 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Mi perfil · SoniClothes</title><link rel="stylesheet" href="portal.css"><script src="portal.js" defer></script><link rel="stylesheet" href="app.css"><script src="app-shell.js" defer></script></head><body class="app-page" data-role="cliente"><div id="app-shell"></div><main><div class="page-intro"><div><span class="eyebrow">TU ESPACIO SONICLOTHES</span><h1 id="welcome">Mi perfil</h1><p>Consulta tus compras, cupones y datos de tu cuenta.</p></div><a href="/tienda.html" class="button secondary">Seguir explorando</a></div><div id="status" class="notice" role="status">Cargando tu información…</div><div class="grid customer-profile-grid"><div><section class="panel"><div class="section-heading"><div><h2>Mis pedidos</h2><p>Compras y pagos simulados, con su estado actual.</p></div></div><div id="content"></div><h2 class="subsection-title">Solicitudes de pago</h2><div id="payment-requests"></div></section></div><div><section class="panel customer-coupon-panel"><div class="section-heading"><div><h2>Mis cupones</h2><p id="customer-coupon-count">Consulta las promociones disponibles.</p></div><a class="button secondary" href="/cupones.html">Ver cupones</a></div><div id="customer-coupon-summary"></div></section><section class="panel account"><h2>Mis datos</h2><div id="profile"></div><p class="note">Para actualizar tus datos, contacta a la administración de SoniClothes.</p></section></div></div></main><dialog id="ticket"><h2>Detalle de compra</h2><div id="ticket-content"></div><button class="button secondary" id="close-ticket">Cerrar</button></dialog><button id="logout" hidden class="legacy-logout">Cerrar sesión</button></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Mi perfil · SoniClothes</title>
+    <link rel="stylesheet" href="portal.css">
+    <script src="portal.js" defer></script>
+    <link rel="stylesheet" href="app.css">
+    <script src="app-shell.js" defer></script>
+  </head>
+  <body class="app-page" data-role="cliente">
+    <div id="app-shell"></div>
+    <main>
+      <div class="page-intro">
+        <div>
+          <span class="eyebrow">TU ESPACIO SONICLOTHES</span>
+          <h1 id="welcome">Mi perfil</h1>
+          <p>Consulta tus compras, cupones y datos de tu cuenta.</p>
+        </div>
+        <a href="/tienda.html" class="button secondary">Seguir explorando</a>
+      </div>
+      <div id="status" class="notice" role="status">Cargando tu información…</div>
+      <!-- Historial de compras y pagos, cupones y datos de la cuenta. -->
+      <div class="grid customer-profile-grid">
+        <div>
+          <section class="panel">
+            <div class="section-heading">
+              <div>
+                <h2>Mis pedidos</h2>
+                <p>Compras y pagos simulados, con su estado actual.</p>
+              </div>
+            </div>
+            <div id="content"></div>
+            <h2 class="subsection-title">Solicitudes de pago</h2>
+            <div id="payment-requests"></div>
+          </section>
+        </div>
+        <div>
+          <section class="panel customer-coupon-panel">
+            <div class="section-heading">
+              <div>
+                <h2>Mis cupones</h2>
+                <p id="customer-coupon-count">Consulta las promociones disponibles.</p>
+              </div>
+              <a class="button secondary" href="/cupones.html">Ver cupones</a>
+            </div>
+            <div id="customer-coupon-summary"></div>
+          </section>
+          <section class="panel account">
+            <h2>Mis datos</h2>
+            <div id="profile"></div>
+            <p class="note">Para actualizar tus datos, contacta a la administración de SoniClothes.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!-- Diálogo que presenta el detalle de la compra seleccionada. -->
+    <dialog id="ticket">
+      <h2>Detalle de compra</h2>
+      <div id="ticket-content"></div>
+      <button class="button secondary" id="close-ticket">Cerrar</button>
+    </dialog>
+    <button id="logout" hidden class="legacy-logout">Cerrar sesión</button>
+  </body>
+</html>

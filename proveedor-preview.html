@@ -1,11 +1,745 @@
 <!doctype html>
 <html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SoniClothes · Proveedor · Vista previa</title>
-<style>
-:root{--ivory:#f7f5f0;--paper:#fff;--ink:#252724;--olive:#485440;--terra:#b65e45;--muted:#6c7066;--line:#e4e2d9;--soft:#efeee7;--sage:#e9eee5;--sand:#dfd6c8}*{box-sizing:border-box}body{margin:0;background:#e9e7df;color:var(--ink);font:14px/1.55 Inter,"Segoe UI",sans-serif}.canvas{display:flex;justify-content:center;gap:34px;padding:34px;min-width:1500px}.screen{width:1440px;height:1000px;background:var(--ivory);border:1px solid var(--line);overflow:hidden;box-shadow:0 18px 50px #25272418;flex:none}.top{height:82px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 52px;gap:48px}.brand{font:700 23px Manrope,"Segoe UI",sans-serif;letter-spacing:-1px}.brand span{font-weight:400}.brand i{display:inline-block;width:6px;height:6px;background:var(--terra);border-radius:50%;margin-left:3px}.brand small{display:block;margin-top:-3px;font:8px Inter,sans-serif;letter-spacing:2px;color:var(--muted)}nav{display:flex;gap:8px;align-items:center}nav a{text-decoration:none;color:var(--muted);font-size:12px;padding:11px 16px;border-radius:7px}nav a.active{color:var(--olive);background:var(--sage);font-weight:650}nav .count{background:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;color:var(--terra);font-size:10px}.user{margin-left:auto;display:flex;align-items:center;gap:11px;font-size:12px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e7e8df;color:var(--olive);font-weight:700}.user small{display:block;color:var(--muted);font-size:10px}.body{padding:34px 54px}.kicker{font-size:10px;letter-spacing:1.7px;color:var(--olive);font-weight:700}.heading{display:flex;justify-content:space-between;align-items:end;margin:7px 0 24px}.heading h1{margin:3px 0;font:600 32px/1.2 Manrope,"Segoe UI",sans-serif;letter-spacing:-1px}.heading p{margin:4px 0;color:var(--muted);font-size:12px}.btn{border:0;background:var(--olive);color:white;border-radius:6px;padding:12px 17px;font-weight:650;font-size:12px}.btn.secondary{color:var(--olive);background:white;border:1px solid #ced2c4}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:20px 0}.card{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:21px}.metric{height:116px;display:flex;align-items:center;justify-content:space-between}.metric span{color:var(--muted);font-size:11px}.metric b{display:block;font:600 28px Manrope,sans-serif;margin-top:7px}.metric .glyph{background:var(--sage);color:var(--olive);border-radius:11px;padding:12px;font-size:20px}.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px}.card h2{font:600 17px Manrope,sans-serif;margin:0 0 6px}.desc{font-size:11px;color:var(--muted);margin:0 0 15px}.toolbar{display:flex;gap:10px;margin:15px 0}.search{height:40px;border:1px solid var(--line);border-radius:5px;padding:0 13px;background:#fff;flex:1;color:#989b92;font-size:11px}.filter{height:40px;border:1px solid var(--line);border-radius:5px;background:white;color:var(--muted);padding:0 12px;font-size:11px}.product{display:grid;grid-template-columns:74px 1fr auto;gap:14px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}.thumb{height:74px;border-radius:7px;background:linear-gradient(145deg,#e6e4dc,#f5f2eb);display:grid;place-items:center;color:#8d9084;font-size:26px}.product b{font-size:12px}.product p{font-size:10px;color:var(--muted);margin:3px 0}.chip{display:inline-flex;padding:4px 9px;border-radius:20px;background:var(--sage);color:var(--olive);font-size:9px;font-weight:650}.chip.review{background:#f9f0de;color:#926213}.chip.draft{background:#f1e8e3;color:#985c46}.price{font-weight:700;font-size:12px;text-align:right}.price small{display:block;color:var(--muted);font-weight:400}.mini{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:13px 0;font-size:11px}.mini span{color:var(--muted)}.info{background:#f4f3ed;border:1px solid var(--line);border-radius:7px;padding:15px;margin-top:17px;font-size:10px;color:var(--muted)}.info b{color:var(--olive)}.form-layout{display:grid;grid-template-columns:1.7fr .85fr;gap:18px}.formcard{padding:24px 26px}.formtitle{display:flex;gap:13px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}.num{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--sage);color:var(--olive);font-weight:700}.formtitle h2{margin:0;font:600 16px Manrope,sans-serif}.formtitle p{font-size:10px;color:var(--muted);margin:3px 0 0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:10px;font-weight:650;color:#555a50}.input{height:42px;background:#fff;border:1px solid #d8dbcf;border-radius:5px;padding:11px 12px;color:#999c93;font-size:11px}.input.area{height:84px}.choices{display:flex;gap:9px}.choice{padding:8px 13px;border:1px solid var(--line);background:white;border-radius:5px;font-size:10px;color:var(--muted)}.choice.on{background:var(--sage);border-color:#bfc8b6;color:var(--olive);font-weight:650}.upload{border:1px dashed #c9c9bd;border-radius:7px;background:#fbfaf7;height:126px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:10px}.upload strong{display:block;color:var(--olive);font-size:11px}.progress{padding:17px 19px}.bar{height:5px;background:#ebeae2;border-radius:5px;margin:13px 0}.bar i{display:block;width:54%;height:100%;background:var(--terra);border-radius:5px}.step{display:flex;gap:10px;align-items:start;padding:10px 0;font-size:10px;color:var(--muted)}.dot{width:20px;height:20px;background:var(--sage);color:var(--olive);border-radius:50%;display:grid;place-items:center;font-size:9px;flex:none}.dot.wait{background:#f4f0e6;color:#9b8151}.steps{margin-top:10px}.aside-note{background:#f8f1e9;padding:16px;border-radius:7px;margin-top:16px;font-size:10px;color:#795b43}.actions{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:21px;padding-top:17px}.foot{margin-top:12px;color:#97998f;font-size:9px}@media(max-width:900px){.canvas{justify-content:flex-start;padding:12px;min-width:0;overflow:auto}.screen{transform-origin:top left;transform:scale(.55);margin-right:-648px;margin-bottom:-450px}}
-</style></head><body><main class="canvas">
-<section class="screen"><header class="top"><div class="brand">Soni<span>Clothes</span><i></i><small>CASUAL, A TU MANERA.</small></div><nav><a class="active" href="#">Mi negocio</a><a href="#">Agregar prendas</a></nav><div class="user"><span class="avatar">MC</span><div>Moda Clara<small>Cuenta proveedor</small></div>⌄</div></header><div class="body"><div class="kicker">ESPACIO DE PROVEEDOR</div><div class="heading"><div><h1>Mi negocio</h1><p>Tu catálogo, solicitudes y actividad en un solo lugar.</p></div><button class="btn">＋ Agregar prendas</button></div><div class="stats"><article class="card metric"><div><span>Prendas vinculadas</span><b>24</b></div><div class="glyph">◇</div></article><article class="card metric"><div><span>En revisión</span><b>03</b></div><div class="glyph">◷</div></article><article class="card metric"><div><span>Ventas registradas</span><b>18</b></div><div class="glyph">↗</div></article></div><div class="grid"><section class="card"><h2>Mis prendas</h2><p class="desc">Consulta el estado de los productos asociados a tu negocio.</p><div class="toolbar"><div class="search">⌕ Buscar por nombre de prenda</div><button class="filter">Todos los estados　⌄</button></div><div class="product"><div class="thumb">♧</div><div><b>Camisa lino relajada</b><p>Camisas · SKU SC-1024 · Tallas S–XL</p><span class="chip">Publicada</span></div><div class="price">$689<small>12 en stock</small></div></div><div class="product"><div class="thumb">♧</div><div><b>Pantalón recto de algodón</b><p>Pantalones · SKU SC-1018 · Tallas 28–36</p><span class="chip review">En revisión</span></div><div class="price">$849<small>8 en stock</small></div></div><div class="product"><div class="thumb">♧</div><div><b>Suéter tejido ligero</b><p>Suéteres · SKU SC-0972 · Tallas S–L</p><span class="chip draft">Requiere ajustes</span></div><div class="price">$790<small>Ver comentarios →</small></div></div><div class="foot">Mostrando 3 de 24 prendas　　←　1　2　3　→</div></section><aside><section class="card"><h2>Actividad reciente</h2><p class="desc">Un resumen de tus movimientos.</p><div class="mini"><b>Camisa lino relajada</b><span>Publicada hoy</span></div><div class="mini"><b>Pantalón recto</b><span>En revisión · ayer</span></div><div class="mini"><b>Venta #SC-8241</b><span>Hace 2 días</span></div><div class="info"><b>Perfil de negocio</b><br>Moda Clara · Guadalajara, Jalisco<br><span style="color:var(--olive)">Información completa　Editar →</span></div></section><section class="card" style="margin-top:16px"><h2>¿Necesitas ayuda?</h2><p class="desc" style="margin:6px 0 0">Consulta el estado de revisión o contacta al equipo de SoniClothes.</p><div style="color:var(--olive);font-size:10px;margin-top:13px">Centro de ayuda　↗</div></section></aside></div></div></section>
-<section class="screen"><header class="top"><div class="brand">Soni<span>Clothes</span><i></i><small>CASUAL, A TU MANERA.</small></div><nav><a href="#">Mi negocio</a><a class="active" href="#">Agregar prendas</a></nav><div class="user"><span class="avatar">MC</span><div>Moda Clara<small>Cuenta proveedor</small></div>⌄</div></header><div class="body"><div class="kicker">AMPLÍA TU CATÁLOGO</div><div class="heading"><div><h1>Agregar prendas</h1><p>Comparte los detalles de tus productos para que nuestro equipo los revise.</p></div><button class="btn secondary">Guardar borrador</button></div><section class="card progress"><div style="display:flex;justify-content:space-between;font-size:10px"><b>Progreso del formulario</b><span style="color:var(--muted)">Paso 2 de 4 · 54%</span></div><div class="bar"><i></i></div><div style="display:flex;justify-content:space-between;color:var(--muted);font-size:9px"><span style="color:var(--olive)">✓ Datos del negocio</span><span style="color:var(--olive)">● Detalles de prenda</span><span>○ Variantes y stock</span><span>○ Confirmación</span></div></section><div class="form-layout" style="margin-top:18px"><div><section class="card formcard"><div class="formtitle"><div class="num">02</div><div><h2>Detalles de la prenda</h2><p>Describe el producto con información clara y completa.</p></div></div><div class="fields"><div class="field"><label>Nombre de la prenda *</label><div class="input">Ej. Camisa de lino relajada</div></div><div class="field"><label>Categoría *</label><div class="input">Selecciona una categoría　⌄</div></div><div class="field"><label>Precio unitario *</label><div class="input">$　0.00</div></div><div class="field"><label>Material principal</label><div class="input">Ej. Algodón, lino, denim</div></div><div class="field full"><label>Descripción del producto *</label><div class="input area">Describe el corte, textura, ocasión de uso y detalles importantes…</div></div><div class="field"><label>Colores disponibles</label><div class="choices"><span class="choice on">● Arena</span><span class="choice">● Oliva</span><span class="choice">＋ Otro</span></div></div><div class="field"><label>Tallas disponibles</label><div class="choices"><span class="choice">S</span><span class="choice on">M</span><span class="choice on">L</span><span class="choice">XL</span></div></div><div class="field full"><label>Fotografía del producto</label><div class="upload"><div><strong>＋　Arrastra la imagen o selecciónala</strong>JPG o PNG · Máximo 3 MB · Buena iluminación y fondo limpio</div></div></div></div><div class="actions"><button class="btn secondary">← Volver</button><button class="btn">Guardar y continuar　→</button></div></section></div><aside><section class="card"><h2>Tu envío</h2><p class="desc">Así se revisará tu propuesta.</p><div class="steps"><div class="step"><span class="dot">✓</span><span><b>Datos del negocio</b><br>Información de contacto</span></div><div class="step"><span class="dot">2</span><span><b>Detalles de prenda</b><br>Producto y fotografía</span></div><div class="step"><span class="dot wait">3</span><span>Variantes y stock</span></div><div class="step"><span class="dot wait">4</span><span>Enviar a revisión</span></div></div><div class="aside-note"><b>Revisión de catálogo</b><br>Al enviar la prenda, el equipo de SoniClothes comprobará la información antes de publicarla. Podrás seguir el estado desde <b>Mi negocio</b>.</div></section><section class="card" style="margin-top:16px"><h2>Consejo para tu fotografía</h2><p class="desc" style="margin:6px 0 0">Usa una imagen nítida, con la prenda completa y colores fieles al producto.</p></section></aside></div></div></section>
-</main></body></html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>SoniClothes · Proveedor · Vista previa</title>
+    <style>
+      /* Paleta y distribución de las vistas estáticas de proveedor. */
+      :root {
+        --ivory: #f7f5f0;
+        --paper: #fff;
+        --ink: #252724;
+        --olive: #485440;
+        --terra: #b65e45;
+        --muted: #6c7066;
+        --line: #e4e2d9;
+        --soft: #efeee7;
+        --sage: #e9eee5;
+        --sand: #dfd6c8;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #e9e7df;
+        color: var(--ink);
+        font: 14px/1.55 Inter,"Segoe UI",sans-serif;
+      }
+
+      .canvas {
+        display: flex;
+        justify-content: center;
+        gap: 34px;
+        padding: 34px;
+        min-width: 1500px;
+      }
+
+      .screen {
+        width: 1440px;
+        height: 1000px;
+        background: var(--ivory);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        box-shadow: 0 18px 50px #25272418;
+        flex: none;
+      }
+
+      .top {
+        height: 82px;
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 52px;
+        gap: 48px;
+      }
+
+      .brand {
+        font: 700 23px Manrope,"Segoe UI",sans-serif;
+        letter-spacing: -1px;
+      }
+
+      .brand span {
+        font-weight: 400;
+      }
+
+      .brand i {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background: var(--terra);
+        border-radius: 50%;
+        margin-left: 3px;
+      }
+
+      .brand small {
+        display: block;
+        margin-top: -3px;
+        font: 8px Inter,sans-serif;
+        letter-spacing: 2px;
+        color: var(--muted);
+      }
+
+      nav {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      nav a {
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 11px 16px;
+        border-radius: 7px;
+      }
+
+      nav a.active {
+        color: var(--olive);
+        background: var(--sage);
+        font-weight: 650;
+      }
+
+      nav .count {
+        background: #fff;
+        border-radius: 10px;
+        padding: 1px 7px;
+        margin-left: 6px;
+        color: var(--terra);
+        font-size: 10px;
+      }
+
+      .user {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 12px;
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #e7e8df;
+        color: var(--olive);
+        font-weight: 700;
+      }
+
+      .user small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .body {
+        padding: 34px 54px;
+      }
+
+      .kicker {
+        font-size: 10px;
+        letter-spacing: 1.7px;
+        color: var(--olive);
+        font-weight: 700;
+      }
+
+      .heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin: 7px 0 24px;
+      }
+
+      .heading h1 {
+        margin: 3px 0;
+        font: 600 32px/1.2 Manrope,"Segoe UI",sans-serif;
+        letter-spacing: -1px;
+      }
+
+      .heading p {
+        margin: 4px 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .btn {
+        border: 0;
+        background: var(--olive);
+        color: white;
+        border-radius: 6px;
+        padding: 12px 17px;
+        font-weight: 650;
+        font-size: 12px;
+      }
+
+      .btn.secondary {
+        color: var(--olive);
+        background: white;
+        border: 1px solid #ced2c4;
+      }
+
+      /* Indicadores, catálogo y actividad de la vista de negocio. */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 16px;
+        margin: 20px 0;
+      }
+
+      .card {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 21px;
+      }
+
+      .metric {
+        height: 116px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .metric span {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .metric b {
+        display: block;
+        font: 600 28px Manrope,sans-serif;
+        margin-top: 7px;
+      }
+
+      .metric .glyph {
+        background: var(--sage);
+        color: var(--olive);
+        border-radius: 11px;
+        padding: 12px;
+        font-size: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.75fr 1fr;
+        gap: 18px;
+      }
+
+      .card h2 {
+        font: 600 17px Manrope,sans-serif;
+        margin: 0 0 6px;
+      }
+
+      .desc {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0 0 15px;
+      }
+
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        margin: 15px 0;
+      }
+
+      .search {
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 0 13px;
+        background: #fff;
+        flex: 1;
+        color: #989b92;
+        font-size: 11px;
+      }
+
+      .filter {
+        height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: white;
+        color: var(--muted);
+        padding: 0 12px;
+        font-size: 11px;
+      }
+
+      .product {
+        display: grid;
+        grid-template-columns: 74px 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .thumb {
+        height: 74px;
+        border-radius: 7px;
+        background: linear-gradient(145deg,#e6e4dc,#f5f2eb);
+        display: grid;
+        place-items: center;
+        color: #8d9084;
+        font-size: 26px;
+      }
+
+      .product b {
+        font-size: 12px;
+      }
+
+      .product p {
+        font-size: 10px;
+        color: var(--muted);
+        margin: 3px 0;
+      }
+
+      .chip {
+        display: inline-flex;
+        padding: 4px 9px;
+        border-radius: 20px;
+        background: var(--sage);
+        color: var(--olive);
+        font-size: 9px;
+        font-weight: 650;
+      }
+
+      .chip.review {
+        background: #f9f0de;
+        color: #926213;
+      }
+
+      .chip.draft {
+        background: #f1e8e3;
+        color: #985c46;
+      }
+
+      .price {
+        font-weight: 700;
+        font-size: 12px;
+        text-align: right;
+      }
+
+      .price small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .mini {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding: 13px 0;
+        font-size: 11px;
+      }
+
+      .mini span {
+        color: var(--muted);
+      }
+
+      .info {
+        background: #f4f3ed;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 15px;
+        margin-top: 17px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .info b {
+        color: var(--olive);
+      }
+
+      /* Campos de ejemplo y seguimiento de la vista de captura. */
+      .form-layout {
+        display: grid;
+        grid-template-columns: 1.7fr .85fr;
+        gap: 18px;
+      }
+
+      .formcard {
+        padding: 24px 26px;
+      }
+
+      .formtitle {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+      }
+
+      .num {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--sage);
+        color: var(--olive);
+        font-weight: 700;
+      }
+
+      .formtitle h2 {
+        margin: 0;
+        font: 600 16px Manrope,sans-serif;
+      }
+
+      .formtitle p {
+        font-size: 10px;
+        color: var(--muted);
+        margin: 3px 0 0;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .field.full {
+        grid-column: 1/-1;
+      }
+
+      .field label {
+        font-size: 10px;
+        font-weight: 650;
+        color: #555a50;
+      }
+
+      .input {
+        height: 42px;
+        background: #fff;
+        border: 1px solid #d8dbcf;
+        border-radius: 5px;
+        padding: 11px 12px;
+        color: #999c93;
+        font-size: 11px;
+      }
+
+      .input.area {
+        height: 84px;
+      }
+
+      .choices {
+        display: flex;
+        gap: 9px;
+      }
+
+      .choice {
+        padding: 8px 13px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 5px;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .choice.on {
+        background: var(--sage);
+        border-color: #bfc8b6;
+        color: var(--olive);
+        font-weight: 650;
+      }
+
+      .upload {
+        border: 1px dashed #c9c9bd;
+        border-radius: 7px;
+        background: #fbfaf7;
+        height: 126px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .upload strong {
+        display: block;
+        color: var(--olive);
+        font-size: 11px;
+      }
+
+      .progress {
+        padding: 17px 19px;
+      }
+
+      .bar {
+        height: 5px;
+        background: #ebeae2;
+        border-radius: 5px;
+        margin: 13px 0;
+      }
+
+      .bar i {
+        display: block;
+        width: 54%;
+        height: 100%;
+        background: var(--terra);
+        border-radius: 5px;
+      }
+
+      .step {
+        display: flex;
+        gap: 10px;
+        align-items: start;
+        padding: 10px 0;
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .dot {
+        width: 20px;
+        height: 20px;
+        background: var(--sage);
+        color: var(--olive);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 9px;
+        flex: none;
+      }
+
+      .dot.wait {
+        background: #f4f0e6;
+        color: #9b8151;
+      }
+
+      .steps {
+        margin-top: 10px;
+      }
+
+      .aside-note {
+        background: #f8f1e9;
+        padding: 16px;
+        border-radius: 7px;
+        margin-top: 16px;
+        font-size: 10px;
+        color: #795b43;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        margin-top: 21px;
+        padding-top: 17px;
+      }
+
+      .foot {
+        margin-top: 12px;
+        color: #97998f;
+        font-size: 9px;
+      }
+
+      @media (max-width:900px) {
+        .canvas {
+          justify-content: flex-start;
+          padding: 12px;
+          min-width: 0;
+          overflow: auto;
+        }
+
+        .screen {
+          transform-origin: top left;
+          transform: scale(.55);
+          margin-right: -648px;
+          margin-bottom: -450px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas">
+      <!-- Vista del portal de proveedor con indicadores, catálogo y actividad. -->
+      <section class="screen">
+        <header class="top">
+          <div class="brand">Soni<span>Clothes</span><i></i><small>CASUAL, A TU MANERA.</small></div>
+          <nav><a class="active" href="#">Mi negocio</a><a href="#">Agregar prendas</a></nav>
+          <div class="user"><span class="avatar">MC</span><div>Moda Clara<small>Cuenta proveedor</small></div>⌄</div>
+        </header>
+        <div class="body">
+          <div class="kicker">ESPACIO DE PROVEEDOR</div>
+          <div class="heading">
+            <div>
+              <h1>Mi negocio</h1>
+              <p>Tu catálogo, solicitudes y actividad en un solo lugar.</p>
+            </div>
+            <button class="btn">＋ Agregar prendas</button>
+          </div>
+          <div class="stats">
+            <article class="card metric">
+              <div><span>Prendas vinculadas</span><b>24</b></div>
+              <div class="glyph">◇</div>
+            </article>
+            <article class="card metric">
+              <div><span>En revisión</span><b>03</b></div>
+              <div class="glyph">◷</div>
+            </article>
+            <article class="card metric">
+              <div><span>Ventas registradas</span><b>18</b></div>
+              <div class="glyph">↗</div>
+            </article>
+          </div>
+          <div class="grid">
+            <section class="card">
+              <h2>Mis prendas</h2>
+              <p class="desc">Consulta el estado de los productos asociados a tu negocio.</p>
+              <div class="toolbar">
+                <div class="search">⌕ Buscar por nombre de prenda</div>
+                <button class="filter">Todos los estados　⌄</button>
+              </div>
+              <div class="product">
+                <div class="thumb">♧</div>
+                <div>
+                  <b>Camisa lino relajada</b>
+                  <p>Camisas · SKU SC-1024 · Tallas S–XL</p>
+                  <span class="chip">Publicada</span>
+                </div>
+                <div class="price">$689<small>12 en stock</small></div>
+              </div>
+              <div class="product">
+                <div class="thumb">♧</div>
+                <div>
+                  <b>Pantalón recto de algodón</b>
+                  <p>Pantalones · SKU SC-1018 · Tallas 28–36</p>
+                  <span class="chip review">En revisión</span>
+                </div>
+                <div class="price">$849<small>8 en stock</small></div>
+              </div>
+              <div class="product">
+                <div class="thumb">♧</div>
+                <div>
+                  <b>Suéter tejido ligero</b>
+                  <p>Suéteres · SKU SC-0972 · Tallas S–L</p>
+                  <span class="chip draft">Requiere ajustes</span>
+                </div>
+                <div class="price">$790<small>Ver comentarios →</small></div>
+              </div>
+              <div class="foot">Mostrando 3 de 24 prendas　　←　1　2　3　→</div>
+            </section>
+            <aside>
+              <section class="card">
+                <h2>Actividad reciente</h2>
+                <p class="desc">Un resumen de tus movimientos.</p>
+                <div class="mini"><b>Camisa lino relajada</b><span>Publicada hoy</span></div>
+                <div class="mini"><b>Pantalón recto</b><span>En revisión · ayer</span></div>
+                <div class="mini"><b>Venta #SC-8241</b><span>Hace 2 días</span></div>
+                <div class="info"><b>Perfil de negocio</b><br>Moda Clara · Guadalajara, Jalisco<br><span style="color:var(--olive)">Información completa　Editar →</span></div>
+              </section>
+              <section class="card" style="margin-top:16px">
+                <h2>¿Necesitas ayuda?</h2>
+                <p class="desc" style="margin:6px 0 0">Consulta el estado de revisión o contacta al equipo de SoniClothes.</p>
+                <div style="color:var(--olive);font-size:10px;margin-top:13px">Centro de ayuda　↗</div>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </section>
+      <!-- Vista del formulario de prendas con campos de ejemplo y seguimiento del envío. -->
+      <section class="screen">
+        <header class="top">
+          <div class="brand">Soni<span>Clothes</span><i></i><small>CASUAL, A TU MANERA.</small></div>
+          <nav><a href="#">Mi negocio</a><a class="active" href="#">Agregar prendas</a></nav>
+          <div class="user"><span class="avatar">MC</span><div>Moda Clara<small>Cuenta proveedor</small></div>⌄</div>
+        </header>
+        <div class="body">
+          <div class="kicker">AMPLÍA TU CATÁLOGO</div>
+          <div class="heading">
+            <div>
+              <h1>Agregar prendas</h1>
+              <p>Comparte los detalles de tus productos para que nuestro equipo los revise.</p>
+            </div>
+            <button class="btn secondary">Guardar borrador</button>
+          </div>
+          <section class="card progress">
+            <div style="display:flex;justify-content:space-between;font-size:10px"><b>Progreso del formulario</b><span style="color:var(--muted)">Paso 2 de 4 · 54%</span></div>
+            <div class="bar"><i></i></div>
+            <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:9px"><span style="color:var(--olive)">✓ Datos del negocio</span><span style="color:var(--olive)">● Detalles de prenda</span><span>○ Variantes y stock</span><span>○ Confirmación</span></div>
+          </section>
+          <div class="form-layout" style="margin-top:18px">
+            <div>
+              <section class="card formcard">
+                <div class="formtitle">
+                  <div class="num">02</div>
+                  <div>
+                    <h2>Detalles de la prenda</h2>
+                    <p>Describe el producto con información clara y completa.</p>
+                  </div>
+                </div>
+                <div class="fields">
+                  <div class="field">
+                    <label>Nombre de la prenda *</label>
+                    <div class="input">Ej. Camisa de lino relajada</div>
+                  </div>
+                  <div class="field">
+                    <label>Categoría *</label>
+                    <div class="input">Selecciona una categoría　⌄</div>
+                  </div>
+                  <div class="field">
+                    <label>Precio unitario *</label>
+                    <div class="input">$　0.00</div>
+                  </div>
+                  <div class="field">
+                    <label>Material principal</label>
+                    <div class="input">Ej. Algodón, lino, denim</div>
+                  </div>
+                  <div class="field full">
+                    <label>Descripción del producto *</label>
+                    <div class="input area">Describe el corte, textura, ocasión de uso y detalles importantes…</div>
+                  </div>
+                  <div class="field">
+                    <label>Colores disponibles</label>
+                    <div class="choices"><span class="choice on">● Arena</span><span class="choice">● Oliva</span><span class="choice">＋ Otro</span></div>
+                  </div>
+                  <div class="field">
+                    <label>Tallas disponibles</label>
+                    <div class="choices"><span class="choice">S</span><span class="choice on">M</span><span class="choice on">L</span><span class="choice">XL</span></div>
+                  </div>
+                  <div class="field full">
+                    <label>Fotografía del producto</label>
+                    <div class="upload">
+                      <div><strong>＋　Arrastra la imagen o selecciónala</strong>JPG o PNG · Máximo 3 MB · Buena iluminación y fondo limpio</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="actions"><button class="btn secondary">← Volver</button><button class="btn">Guardar y continuar　→</button></div>
+              </section>
+            </div>
+            <aside>
+              <section class="card">
+                <h2>Tu envío</h2>
+                <p class="desc">Así se revisará tu propuesta.</p>
+                <div class="steps">
+                  <div class="step"><span class="dot">✓</span><span><b>Datos del negocio</b><br>Información de contacto</span></div>
+                  <div class="step"><span class="dot">2</span><span><b>Detalles de prenda</b><br>Producto y fotografía</span></div>
+                  <div class="step"><span class="dot wait">3</span><span>Variantes y stock</span></div>
+                  <div class="step"><span class="dot wait">4</span><span>Enviar a revisión</span></div>
+                </div>
+                <div class="aside-note"><b>Revisión de catálogo</b><br>Al enviar la prenda, el equipo de SoniClothes comprobará la información antes de publicarla. Podrás seguir el estado desde <b>Mi negocio</b>.</div>
+              </section>
+              <section class="card" style="margin-top:16px">
+                <h2>Consejo para tu fotografía</h2>
+                <p class="desc" style="margin:6px 0 0">Usa una imagen nítida, con la prenda completa y colores fieles al producto.</p>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

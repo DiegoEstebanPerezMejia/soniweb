@@ -1,9 +1,12 @@
+# Publica el directorio estático que acompaña al servidor de Netlify.
 [build]
   publish = "netlify/static"
 
+# Fija la versión de Node.js usada durante la compilación.
 [build.environment]
   NODE_VERSION = "24"
 
+# Incluye el frontend y los recursos de Bootstrap que Express sirve desde sus dependencias.
 [server]
   includedFiles = [
     "public/**",
