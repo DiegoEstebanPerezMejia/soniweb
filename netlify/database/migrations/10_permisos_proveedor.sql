@@ -1,6 +1,5 @@
 -- Existing supplier accounts keep their current ability to submit products.
 -- New accounts start without permission and request it from the supplier portal.
--- Guarda el permiso y el seguimiento de la solicitud para subir prendas.
 CREATE TABLE IF NOT EXISTS permiso_producto_proveedor (
   id_proveedor BIGINT PRIMARY KEY REFERENCES proveedor(id_proveedor) ON DELETE RESTRICT,
   puede_subir BOOLEAN NOT NULL DEFAULT FALSE,

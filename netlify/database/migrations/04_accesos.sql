@@ -5,7 +5,6 @@ ALTER TABLE usuario ADD COLUMN IF NOT EXISTS id_cliente BIGINT REFERENCES client
 ALTER TABLE usuario ADD COLUMN IF NOT EXISTS id_proveedor BIGINT REFERENCES proveedor(id_proveedor) ON DELETE RESTRICT;
 ALTER TABLE usuario ADD COLUMN IF NOT EXISTS activo BOOLEAN NOT NULL DEFAULT TRUE;
 
--- Agrega la restricción de correspondencia entre el rol de la cuenta y su titular.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='chk_usuario_acceso') THEN
     ALTER TABLE usuario ADD CONSTRAINT chk_usuario_acceso CHECK (
@@ -18,7 +17,5 @@ DO $$ BEGIN
     );
   END IF;
 END $$;
-
--- Mantiene una sola cuenta vinculada a cada perfil de cliente o proveedor.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_cliente ON usuario(id_cliente) WHERE id_cliente IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_proveedor ON usuario(id_proveedor) WHERE id_proveedor IS NOT NULL;

@@ -1,4 +1,3 @@
--- Guarda la selección y el estado de revisión de un pago simulado.
 CREATE TABLE IF NOT EXISTS solicitud_pago (
  id_solicitud UUID PRIMARY KEY,
  id_usuario BIGINT NOT NULL REFERENCES usuario(id_usuario),
@@ -11,6 +10,4 @@ CREATE TABLE IF NOT EXISTS solicitud_pago (
  revisada_en TIMESTAMPTZ,
  id_venta BIGINT REFERENCES venta(id_venta)
 );
-
--- Mantiene una sola solicitud de pago pendiente por usuario.
 CREATE UNIQUE INDEX IF NOT EXISTS solicitud_pago_pendiente_usuario ON solicitud_pago(id_usuario) WHERE estado='pendiente';
