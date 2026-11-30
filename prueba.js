@@ -642,6 +642,22 @@ const registration = (suffix, rol) => ({
       ]
     };
     equal((await req('/api/cuestionarios', accounts.admin, propuesta)).status, 403);
+    // Sin permiso de subida, el proveedor nuevo no puede proponer prendas.
+    equal((await req('/api/cuestionarios', accounts.newProvider, propuesta)).status, 403);
+    equal((await req('/api/portal/proveedor/permiso', accounts.newProvider, {})).status, 202);
+    const permisos = await req('/api/permisos-productos', accounts.admin);
+    equal(permisos.status, 200);
+    const permisoNuevo = permisos.data.find((p) => p.nombre === supplier.nombre_comercial);
+    equal(permisoNuevo.estado_solicitud, 'pendiente');
+    equal((await req('/api/permisos-productos', accounts.newProvider)).status, 403);
+    equal(
+      (
+        await req('/api/permisos-productos/' + permisoNuevo.id_proveedor, accounts.admin, {
+          decision: 'aprobar'
+        })
+      ).status,
+      200
+    );
     equal((await req('/api/cuestionarios', accounts.newProvider, propuesta)).status, 201);
     const revision = (await req('/api/revision', accounts.admin)).data;
     const nueva = revision.find((p) => p.nombre === 'Prenda pendiente');
