@@ -1,2 +1,3 @@
 /* Compatibilidad con las pantallas del POS: toda la identidad vive en app.css. */
+
 @import url('app.css');

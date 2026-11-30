@@ -1,1 +1,67 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Accesos y permisos · SoniClothes</title><link rel="stylesheet" href="portal.css"><script src="solicitudes.js" defer></script><script src="solicitudes-pago.js" defer></script><link rel="stylesheet" href="app.css"><script src="app-shell.js" defer></script></head><body class="app-page admin-access-page"><div id="app-shell"></div><main><div class="page-intro"><div><span class="eyebrow">ADMINISTRACIÓN · CONTROL DE ACCESO</span><h1>Accesos y permisos</h1><p>Autoriza nuevas tiendas, gestiona la carga de prendas y revisa pagos simulados.</p></div><button id="refresh" class="button secondary">Actualizar bandejas</button></div><div id="status" role="status" aria-live="polite" hidden></div><section class="access-summary"><article class="card"><span>Tiendas por revisar</span><b id="pending-stores">—</b></article><article class="card"><span>Solicitudes para subir productos</span><b id="pending-products">—</b></article><article class="card"><span>Pagos por decidir</span><b id="pending-payments">—</b></article></section><section class="panel access-section"><div class="section-heading"><div><h2>Nuevas tiendas</h2><p>Aprueba el alta para activar la cuenta de proveedor.</p></div><span id="count" class="count"></span></div><div id="requests" class="access-list"></div></section><section class="panel access-section"><div class="section-heading"><div><h2>Permiso para subir productos</h2><p>Otorga o retira el permiso de carga; cada prenda nueva aún requiere aprobación.</p></div></div><div id="product-permissions" class="permission-list"></div></section><section class="panel access-section"><div class="section-heading"><div><h2>Pagos simulados</h2><p>Aprueba o niega solicitudes de prueba. No se realizan cobros bancarios.</p></div><button id="refresh-payments" class="button secondary">Actualizar pagos</button></div><div id="payment-requests" class="payment-list"></div></section></main><button id="logout" hidden class="legacy-logout">Cerrar sesión</button></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Accesos y permisos · SoniClothes</title>
+    <link rel="stylesheet" href="portal.css">
+    <script src="solicitudes.js" defer></script>
+    <script src="solicitudes-pago.js" defer></script>
+    <link rel="stylesheet" href="app.css">
+    <script src="app-shell.js" defer></script>
+  </head>
+  <body class="app-page admin-access-page">
+    <div id="app-shell"></div>
+    <main>
+      <div class="page-intro">
+        <div>
+          <span class="eyebrow">ADMINISTRACIÓN · CONTROL DE ACCESO</span>
+          <h1>Accesos y permisos</h1>
+          <p>Autoriza nuevas tiendas, gestiona la carga de prendas y revisa pagos simulados.</p>
+        </div>
+        <button id="refresh" class="button secondary">Actualizar bandejas</button>
+      </div>
+      <div id="status" role="status" aria-live="polite" hidden></div>
+      <!-- Indicadores de solicitudes de tienda y permisos de publicación. -->
+      <section class="access-summary">
+        <article class="card"><span>Tiendas por revisar</span><b id="pending-stores">—</b></article>
+        <article class="card"><span>Solicitudes para subir productos</span><b id="pending-products">—</b></article>
+        <article class="card"><span>Pagos por decidir</span><b id="pending-payments">—</b></article>
+      </section>
+      <!-- Bandeja donde administración revisa solicitudes de cuentas de proveedor. -->
+      <section class="panel access-section">
+        <div class="section-heading">
+          <div>
+            <h2>Nuevas tiendas</h2>
+            <p>Aprueba el alta para activar la cuenta de proveedor.</p>
+          </div>
+          <span id="count" class="count"></span>
+        </div>
+        <div id="requests" class="access-list"></div>
+      </section>
+      <!-- Acciones para revisar permisos de publicación de prendas. -->
+      <section class="panel access-section">
+        <div class="section-heading">
+          <div>
+            <h2>Permiso para subir productos</h2>
+            <p>Otorga o retira el permiso de carga; cada prenda nueva aún requiere aprobación.</p>
+          </div>
+        </div>
+        <div id="product-permissions" class="permission-list"></div>
+      </section>
+      <!-- Bandeja de revisión de pagos simulados. -->
+      <section class="panel access-section">
+        <div class="section-heading">
+          <div>
+            <h2>Pagos simulados</h2>
+            <p>Aprueba o niega solicitudes de prueba. No se realizan cobros bancarios.</p>
+          </div>
+          <button id="refresh-payments" class="button secondary">Actualizar pagos</button>
+        </div>
+        <div id="payment-requests" class="payment-list"></div>
+      </section>
+    </main>
+    <button id="logout" hidden class="legacy-logout">Cerrar sesión</button>
+  </body>
+</html>

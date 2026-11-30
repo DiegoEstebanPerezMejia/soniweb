@@ -1,1 +1,62 @@
-<!doctype html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Tienda · SoniClothes</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="tienda.css"><script src="app-shell.js" defer></script><script src="catalogo-prendas.js" defer></script><script src="tienda.js" defer></script></head><body class="app-page" data-shop="tienda"><div id="app-shell"></div><main><div id="shop-status" role="status" aria-live="polite" hidden></div><div class="shop-hero"><div><span class="eyebrow">ESENCIALES PARA TODOS TUS DÍAS</span><h1>Tus nuevos<br><em>favoritos.</em></h1><p>Ropa casual para hombre y mujer.<br>Elige lo que va contigo.</p><div class="hero-actions"><a href="#collection" class="button secondary">Explorar colección ↓</a><a href="/cupones.html" class="button secondary">Ver promociones ↗</a></div></div><div class="hero-art" aria-hidden="true"><div class="hero-caption">SONICLOTHES<br>EVERYDAY ESSENTIALS</div><div id="hero-garment"></div><span class="hero-stamp">TU ESTILO.<br>TUS REGLAS.</span></div></div><section id="collection"><div class="shop-category-heading"><span class="eyebrow">COMPRA POR CATEGORÍA</span></div><div id="categories" class="category-list" role="group" aria-label="Categorías"></div><div class="collection-heading"><div><span class="eyebrow">FAVORITOS DE LA TEMPORADA</span><h2>Prendas para ser tú.</h2></div><div class="shop-catalog-actions"><p id="product-count" class="muted"></p><input type="search" id="search" placeholder="Buscar una prenda…" aria-label="Buscar prendas"></div></div><div id="products" class="product-grid"></div><p class="illustration-note">Las prendas sin foto muestran una ilustración de referencia. Elige talla y color antes de agregar.</p></section><footer>Una comunidad. Muchas formas de vestir. <span>SoniClothes · Hombre & mujer</span></footer></main><dialog id="login-dialog" class="login-dialog" aria-label="Inicio de sesión"><div class="dialog-heading"><strong>Tu espacio en SoniClothes</strong><button type="button" id="close-login" aria-label="Cerrar inicio de sesión">×</button></div><iframe id="login-frame" title="Inicio de sesión y creación de cuenta"></iframe></dialog></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Tienda · SoniClothes</title>
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="tienda.css">
+    <script src="app-shell.js" defer></script>
+    <script src="catalogo-prendas.js" defer></script>
+    <script src="tienda.js" defer></script>
+  </head>
+  <body class="app-page" data-shop="tienda">
+    <div id="app-shell"></div>
+    <main>
+      <div id="shop-status" role="status" aria-live="polite" hidden></div>
+      <!-- Presentación de la tienda y acceso a la colección. -->
+      <div class="shop-hero">
+        <div>
+          <span class="eyebrow">ESENCIALES PARA TODOS TUS DÍAS</span>
+          <h1>Tus nuevos<br><em>favoritos.</em></h1>
+          <p>Ropa casual para hombre y mujer.<br>Elige lo que va contigo.</p>
+          <div class="hero-actions"><a href="#collection" class="button secondary">Explorar colección ↓</a><a href="/cupones.html" class="button secondary">Ver promociones ↗</a></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-caption">SONICLOTHES<br>EVERYDAY ESSENTIALS</div>
+          <div id="hero-garment"></div>
+          <span class="hero-stamp">TU ESTILO.<br>TUS REGLAS.</span>
+        </div>
+      </div>
+      <!-- Filtros de búsqueda y contenedor de las prendas disponibles. -->
+      <section id="collection">
+        <div class="shop-category-heading"><span class="eyebrow">COMPRA POR CATEGORÍA</span></div>
+        <div id="categories" class="category-list" role="group" aria-label="Categorías"></div>
+        <div class="collection-heading">
+          <div>
+            <span class="eyebrow">FAVORITOS DE LA TEMPORADA</span>
+            <h2>Prendas para ser tú.</h2>
+          </div>
+          <div class="shop-catalog-actions">
+            <p id="product-count" class="muted"></p>
+            <input
+              type="search"
+              id="search"
+              placeholder="Buscar una prenda…"
+              aria-label="Buscar prendas"
+            >
+          </div>
+        </div>
+        <div id="products" class="product-grid"></div>
+        <p class="illustration-note">Las prendas sin foto muestran una ilustración de referencia. Elige talla y color antes de agregar.</p>
+      </section>
+      <footer>Una comunidad. Muchas formas de vestir. <span>SoniClothes · Hombre & mujer</span></footer>
+    </main>
+    <!-- Diálogo de acceso que se abre desde la navegación de tienda. -->
+    <dialog id="login-dialog" class="login-dialog" aria-label="Inicio de sesión">
+      <div class="dialog-heading"><strong>Tu espacio en SoniClothes</strong><button type="button" id="close-login" aria-label="Cerrar inicio de sesión">×</button></div>
+      <iframe id="login-frame" title="Inicio de sesión y creación de cuenta"></iframe>
+    </dialog>
+  </body>
+</html>

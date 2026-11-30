@@ -1,3 +1,4 @@
+// Define las políticas de contraseña y los destinos de acceso de cada rol.
 const { randomBytes, scrypt, timingSafeEqual } = require('node:crypto');
 const { promisify } = require('node:util');
 const { Algorithm, Version, hash: hashArgon2, verify: verifyArgon2 } = require('@node-rs/argon2');
@@ -14,12 +15,18 @@ const argon2Options = {
 };
 
 const roles = ['cliente', 'proveedor', 'administrador'];
-const destinos = {cliente:'/tienda.html',proveedor:'/proveedor.html',administrador:'/ventas.html'};
+const destinos = {
+  cliente: '/tienda.html',
+  proveedor: '/proveedor.html',
+  administrador: '/ventas.html'
+};
 
+// Genera un hash Argon2id con una sal aleatoria para las contraseñas nuevas.
 function hashPassword(password) {
   return hashArgon2(password, { ...argon2Options, salt: randomBytes(16) });
 }
 
+// Verifica tanto el formato Argon2id como los hashes scrypt de las cuentas anteriores.
 async function verifyPassword(password, hash) {
   const stored = hash || '';
   if (stored.startsWith('$argon2id$')) {
@@ -30,7 +37,7 @@ async function verifyPassword(password, hash) {
     }
   }
 
-  
+  // Compara el resultado de scrypt con el resumen almacenado en tiempo constante.
   const legacy = scryptFormat.exec(stored);
   if (legacy) {
     const [, salt, digest] = legacy;
@@ -42,4 +49,4 @@ async function verifyPassword(password, hash) {
   return false;
 }
 
-module.exports={roles,destinos,hashPassword,verifyPassword};
+module.exports = { roles, destinos, hashPassword, verifyPassword };
