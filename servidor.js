@@ -6,9 +6,22 @@ const {roles,destinos,hashPassword,verifyPassword} = require('./acceso');
 const app = express();
 app.disable('x-powered-by');
 if(process.env.TRUST_PROXY === '1') app.set('trust proxy',1);
-const sesiones = new Map();
+const sesionesLocales = new Map();
+app.locals.sesiones = {
+ crear(anterior,id,id_usuario,vence){
+  sesionesLocales.delete(anterior);
+  for(const [key,sesion]of sesionesLocales)if(sesion.vence<=Date.now())sesionesLocales.delete(key);
+  sesionesLocales.set(id,{id_usuario,vence});
+ },
+ buscar(id){
+  const sesion=sesionesLocales.get(id);
+  if(sesion?.vence>Date.now())return sesion;
+ },
+ borrar(id){sesionesLocales.delete(id);}
+};
 const intentos = new Map();
 const duracion = 8*60*60*1000;
+const esSegura=req=>app.locals.urlPublica?.().protocol==='https:'||req.secure;
 app.use(express.json({limit:'256kb'}));
 app.use((req,res,next)=>{
   res.setHeader('Cache-Control','no-store');
@@ -16,7 +29,7 @@ app.use((req,res,next)=>{
   res.setHeader('Referrer-Policy','same-origin');
   // The storefront login dialog embeds /login.html from this same origin.
   res.setHeader('X-Frame-Options','SAMEORIGIN');
-  const origin=process.env.APP_ORIGIN || `${req.protocol}://${req.get('host')}`;
+  const origin=process.env.APP_ORIGIN || app.locals.urlPublica?.().origin || `${req.protocol}://${req.get('host')}`;
   if(['POST','PUT','PATCH','DELETE'].includes(req.method) && req.headers.origin && req.headers.origin!==origin)
     return res.status(403).json({error:'La solicitud no pertenece a esta aplicación.'});
   next();
@@ -24,7 +37,7 @@ app.use((req,res,next)=>{
 app.use('/vendor/bootstrap',express.static(path.join(__dirname,'node_modules/bootstrap/dist')));
 app.use('/vendor/bootstrap-icons',express.static(path.join(__dirname,'node_modules/bootstrap-icons/font')));
 const token=req=>(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('pos_sesion='))?.slice(11);
-const clearCookie=(req,res)=>res.setHeader('Set-Cookie',`pos_sesion=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${req.secure?'; Secure':''}`);
+const clearCookie=(req,res)=>res.setHeader('Set-Cookie',`pos_sesion=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0${esSegura(req)?'; Secure':''}`);
 const sanitize=u=>({nombre:u.nombre,rol:u.rol,destino:destinos[u.rol]});
 app.get('/api/publico/config',(req,res)=>res.json({demo:process.env.SONICLOTHES_DEMO==='1'}));
 const registros = new Map();
@@ -35,10 +48,10 @@ function limitarRegistro(req,res,next){
  v.numero++;registros.set(req.ip,v);next();
 }
 app.use((req,res,next)=>{
- req.crearSesion=u=>{
-  const anterior=token(req);if(anterior)sesiones.delete(anterior);
-  const id=randomBytes(32).toString('hex');sesiones.set(id,{id_usuario:u.id_usuario,vence:Date.now()+duracion});
-  res.setHeader('Set-Cookie',`pos_sesion=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${duracion/1000}${req.secure?'; Secure':''}`);
+ req.crearSesion=async usuario=>{
+  const id=randomBytes(32).toString('hex');
+  await app.locals.sesiones.crear(token(req),id,usuario.id_usuario,Date.now()+duracion);
+  res.setHeader('Set-Cookie',`pos_sesion=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${duracion/1000}${esSegura(req)?'; Secure':''}`);
  };
  next();
 });
@@ -82,11 +95,7 @@ app.post('/api/login',async(req,res,next)=>{
    }
   }
   intentos.delete(ip);
-  const anterior=token(req);if(anterior)sesiones.delete(anterior);
-  for(const [key,v]of sesiones)if(v.vence<=now)sesiones.delete(key);
-  const id=randomBytes(32).toString('hex');
-  sesiones.set(id,{id_usuario:u.id_usuario,vence:now+duracion});
-  res.setHeader('Set-Cookie',`pos_sesion=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${duracion/1000}${req.secure?'; Secure':''}`);
+  await req.crearSesion(u);
   res.json({ok:true,...sanitize(u)});
  }catch(e){next(e);}
 });
@@ -103,12 +112,12 @@ const permiteVisitante=req=>esLectura(req)&&(
 app.use(async(req,res,next)=>{
  if(publicos.has(req.path))return next();
  try {
-  const id=token(req),sesion=sesiones.get(id);
-  if(sesion&&sesion.vence>Date.now()) {
+  const id=token(req),sesion=await app.locals.sesiones.buscar(id);
+  if(sesion) {
    const u=await db.exclusive(async()=> (await db.query('SELECT id_usuario,nombre,rol,id_cliente,id_proveedor,activo FROM usuario WHERE id_usuario=$1',[sesion.id_usuario])).rows[0]);
    if(u?.activo&&roles.includes(u.rol)){req.usuario=u;return next();}
   }
-  if(id){sesiones.delete(id);clearCookie(req,res);}
+  if(id){await app.locals.sesiones.borrar(id);clearCookie(req,res);}
   if(permiteVisitante(req))return next();
   if(req.path.startsWith('/api/'))return res.status(401).json({error:'Tu sesión terminó. Inicia sesión para continuar.'});
   if(req.path==='/pago.html')return res.redirect('/login.html?continuar=pago');
@@ -117,7 +126,10 @@ app.use(async(req,res,next)=>{
  }catch(e){next(e);}
 });
 app.get('/api/sesion',(req,res)=>res.json(sanitize(req.usuario)));
-app.post('/api/logout',(req,res)=>{sesiones.delete(token(req));clearCookie(req,res);res.json({ok:true});});
+app.post('/api/logout',async(req,res,next)=>{
+ try{await app.locals.sesiones.borrar(token(req));clearCookie(req,res);res.json({ok:true});}
+ catch(error){next(error);}
+});
 app.get(['/','/index.html'],(req,res)=>res.redirect(req.usuario ? destinos[req.usuario.rol] : '/tienda.html'));
 // Antes de servir HTML o API, se comprueba el acceso en el servidor.
 app.use((req,res,next)=>{
@@ -186,7 +198,8 @@ require('./permisos').instalar(app,db,ruta);
 require('./reportes').instalar(app,db,ruta);
 ruta('get','/api/proveedores',async(req,res)=>res.json((await db.query('SELECT p.*,q.id_cuestionario,q.fecha FROM proveedor p LEFT JOIN cuestionario_proveedor q USING(id_proveedor) ORDER BY p.id_proveedor DESC')).rows));
 app.use((e,req,res,next)=>{ console.error(e.message);res.status(e.status||500).json({error:e.status?e.message:'No se pudo completar la operación.'}); });
-db.iniciar().then(async()=>{
+module.exports = app;
+if(require.main===module)db.iniciar().then(async()=>{
  if(process.env.SONICLOTHES_DEMO==='1')await require('./demo').preparar(db);
  const server=app.listen(process.env.PORT||3000,'127.0.0.1',()=>console.log(`SoniClothes listo: http://localhost:${process.env.PORT||3000}/`));
  async function terminar(){server.close();try{await db.cerrar();}finally{process.exit(0);}}

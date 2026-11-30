@@ -34,7 +34,7 @@ Las solicitudes se consultan al abrir la bandeja o al pulsar **Actualizar solici
 
 ## Cambios en la base
 
-El arranque aplica `04_accesos.sql`, `05_solicitudes.sql` y `06_tienda.sql`, que admiten ejecuciones repetidas:
+El arranque local aplica `04_accesos.sql`, `05_solicitudes.sql` y `06_tienda.sql`, que admiten ejecuciones repetidas:
 
 - `usuario.rol`: cliente, proveedor o administrador.
 - `usuario.id_cliente` y `usuario.id_proveedor`: enlace con su registro del negocio.
@@ -48,6 +48,12 @@ El arranque aplica `04_accesos.sql`, `05_solicitudes.sql` y `06_tienda.sql`, que
 
 La copia conserva los usuarios previos sin asignarles rol, por lo que no pueden acceder hasta una asignación controlada. El registro público crea un cliente nuevo: no vincula compras antiguas únicamente por coincidencia de correo, para evitar atribuir historial ajeno.
 
+## Despliegue en Netlify
+
+El proyecto usa Express, npm y Node.js 24 en Netlify. No requiere un comando de compilación: Express sirve los archivos de `public/` directamente. El directorio de publicación `netlify/static/` queda vacío para que las páginas privadas sigan pasando por los controles de acceso del servidor.
+
+Netlify Database aplica los archivos de `netlify/database/migrations/` al desplegar y almacena tanto los datos como las sesiones. La base comienza sin cuentas ni inventario; no se importan registros locales ni se ejecuta la carga de demostración.
+
 ## PostgreSQL externo
 
 Copia `.env.example` como `.env`, establece `DB_MODE=postgres` y configura las variables PGHOST, PGPORT, PGDATABASE, PGUSER y PGPASSWORD. Mantén `SONICLOTHES_DEMO=0`. Haz una copia de seguridad antes: el arranque aplicará el esquema y las migraciones. La conexión externa no se ha probado porque el proyecto compartido utiliza PGlite y no aporta una configuración externa activa.
@@ -58,10 +64,9 @@ Copia `.env.example` como `.env`, establece `DB_MODE=postgres` y configura las v
 - `public/cliente.html`, `public/proveedor.html`, `public/portal.css`, `public/portal.js`: portales privados.
 - `public/solicitudes.html`, `public/solicitudes.js`: aprobación de cuentas.
 - `acceso.js`, `registro.js`, `servidor.js`: autenticación y autorización.
-- `04_accesos.sql`, `05_solicitudes.sql`, `06_tienda.sql`: migraciones.
+- `netlify/database/migrations/`: esquema, migraciones y permisos de productos.
 - `public/app.css` y `public/app-shell.js`: estética y navegación comunes para todos los módulos.
 - `permisos.js` y `reportes.js`: permisos para productos y reportes DOCX semanales o mensuales según el rol.
-- `10_permisos_proveedor.sql` y `11_cupones.sql`: migraciones de permisos y promociones.
 - `public/tienda.html`, `public/carrito.html`, `public/pago.html`, `public/tienda.js` y `public/tienda.css`: compra del cliente.
 - `tienda.js`: carrito y pago simulado en el servidor.
 - `crear-cuenta.js`: alta local de la primera cuenta administradora.
