@@ -1,0 +1,22 @@
+{
+  "name": "soniclothes-pos",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node servidor.js",
+    "demo": "node iniciar-demo.js",
+    "test": "node prueba.js",
+    "crear-cuenta": "node crear-cuenta.js"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "@node-rs/argon2": "2.2.2",
+    "bootstrap": "5.3.3",
+    "bootstrap-icons": "1.11.3",
+    "docx": "9.16.0",
+    "dotenv": "16.4.5",
+    "express": "4.21.2",
+    "image-size": "2.1.0",
+    "pg": "8.13.1"
+  }
+}
