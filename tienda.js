@@ -8,8 +8,21 @@ async function tienePagoPendiente(db,user){
 }
 async function cart(db,user){
  const items=(await db.query('SELECT c.id_variante,c.cantidad,p.id_producto,p.nombre,p.precio_venta,p.marca,v.talla,v.color,COALESCE(i.existencia,0) AS existencia FROM carrito_item c JOIN variante_producto v USING(id_variante) JOIN producto p USING(id_producto) LEFT JOIN inventario i USING(id_variante) WHERE c.id_usuario=$1 ORDER BY p.nombre,v.id_variante',[user])).rows;
- const totalCentavos=items.reduce((s,p)=>s+Math.round(Number(p.precio_venta)*100)*p.cantidad,0);
- return {items,total:totalCentavos/100,unidades:items.reduce((s,p)=>s+p.cantidad,0),pendiente:await tienePagoPendiente(db,user)};
+ const subtotalCentavos=items.reduce((s,p)=>s+Math.round(Number(p.precio_venta)*100)*p.cantidad,0);
+ const selected=(await db.query(`SELECT c.id_cupon,cp.codigo,cp.titulo,cp.porcentaje,cp.compra_minima,cp.descuento_maximo,
+  cc.redimido_en FROM carrito_cupon c JOIN cupon cp USING(id_cupon)
+  JOIN usuario u ON u.id_usuario=c.id_usuario
+  JOIN cupon_cliente cc ON cc.id_cliente=u.id_cliente AND cc.id_cupon=cp.id_cupon
+  WHERE c.id_usuario=$1 AND cp.activo=TRUE AND CURRENT_DATE BETWEEN cp.vigente_desde AND cp.vigente_hasta`,[user])).rows[0]||null;
+ let discountCents=0,coupon=null;
+ if(selected){
+  const eligible=!selected.redimido_en&&subtotalCentavos>=Math.round(Number(selected.compra_minima)*100);
+  if(eligible){discountCents=Math.round(subtotalCentavos*Number(selected.porcentaje)/100);if(selected.descuento_maximo!=null)discountCents=Math.min(discountCents,Math.round(Number(selected.descuento_maximo)*100));}
+  coupon={...selected,aplicable:eligible};delete coupon.redimido_en;
+ }
+ discountCents=Math.min(discountCents,subtotalCentavos);
+ return {items,subtotal:subtotalCentavos/100,descuento:discountCents/100,total:(subtotalCentavos-discountCents)/100,
+  cupon:coupon,unidades:items.reduce((s,p)=>s+p.cantidad,0),pendiente:await tienePagoPendiente(db,user)};
 }
 async function guardarCantidad(db,user,id,cantidad){
  await db.query('INSERT INTO carrito_item(id_usuario,id_variante,cantidad) VALUES($1,$2,$3) ON CONFLICT(id_usuario,id_variante) DO UPDATE SET cantidad=EXCLUDED.cantidad',[user,id,cantidad]);
@@ -45,7 +58,6 @@ function instalar(app,db,ruta){
     return { prendas, fotos };
    });
    if (!prendas.length) return res.status(404).json({ error: 'No hay prendas que coincidan con estos filtros.' });
-
    const archivo = await crearCatalogoWord(prendas, fotos);
    res.attachment('Catalogo-SoniClothes.docx').send(archivo);
   } catch (error) { next(error); }
@@ -53,6 +65,19 @@ function instalar(app,db,ruta){
  ruta('get','/api/portal/cliente/carrito',async(req,res)=>{
   const user=req.usuario.id_usuario;
   res.json({...await cart(db,user),cuenta:String(user)});
+ });
+ ruta('get','/api/portal/cliente/cupones',async(req,res)=>{
+  res.json((await db.query(`SELECT c.id_cupon,c.codigo,c.titulo,c.descripcion,c.porcentaje,c.compra_minima,c.descuento_maximo,
+   cc.obtenido_en,cc.redimido_en,cc.id_cupon IS NOT NULL AS obtenido
+   FROM cupon c LEFT JOIN cupon_cliente cc ON cc.id_cupon=c.id_cupon AND cc.id_cliente=$1
+   WHERE c.activo=TRUE AND CURRENT_DATE BETWEEN c.vigente_desde AND c.vigente_hasta ORDER BY c.porcentaje DESC,c.compra_minima`,[req.usuario.id_cliente])).rows);
+ });
+ ruta('post','/api/portal/cliente/cupones/:id/obtener',async(req,res)=>{
+  if(!idValido(req.params.id))throw fail('Cupón inválido.');
+  const coupon=(await db.query('SELECT id_cupon FROM cupon WHERE id_cupon=$1 AND activo=TRUE AND CURRENT_DATE BETWEEN vigente_desde AND vigente_hasta',[req.params.id])).rows[0];
+  if(!coupon)throw fail('Este cupón ya no está disponible.',404);
+  const result=await db.query('INSERT INTO cupon_cliente(id_cliente,id_cupon) VALUES($1,$2) ON CONFLICT(id_cliente,id_cupon) DO NOTHING RETURNING id_cupon',[req.usuario.id_cliente,req.params.id]);
+  res.status(result.rows.length?201:200).json({ok:true,obtenido:true});
  });
  ruta('post','/api/portal/cliente/carrito/transferir',async(req,res)=>{
   const user=req.usuario.id_usuario;
@@ -105,6 +130,24 @@ function instalar(app,db,ruta){
   await db.query('COMMIT');res.json(result);
   }catch(e){await db.query('ROLLBACK');throw e;}
  });
+ ruta('post','/api/portal/cliente/carrito/cupon',async(req,res)=>{
+  const user=req.usuario.id_usuario,id=req.body?.id_cupon;
+  if(await tienePagoPendiente(db,user))throw fail('Tu carrito está pendiente de revisión. Consulta Mis compras.',409);
+  if(id==null||id==='')await db.query('DELETE FROM carrito_cupon WHERE id_usuario=$1',[user]);
+  else{
+   if(!idValido(id))throw fail('Cupón inválido.');
+   const coupon=(await db.query(`SELECT c.id_cupon,c.compra_minima FROM cupon c JOIN cupon_cliente cc USING(id_cupon)
+    WHERE c.id_cupon=$1 AND cc.id_cliente=$2 AND cc.redimido_en IS NULL AND c.activo=TRUE
+    AND CURRENT_DATE BETWEEN c.vigente_desde AND c.vigente_hasta`,[id,req.usuario.id_cliente])).rows[0];
+   if(!coupon)throw fail('Ese cupón no está disponible en tu cuenta.',404);
+   const subtotal=(await db.query(`SELECT COALESCE(SUM(ci.cantidad*p.precio_venta),0)::NUMERIC(14,2) AS subtotal
+    FROM carrito_item ci JOIN variante_producto v USING(id_variante) JOIN producto p USING(id_producto)
+    WHERE ci.id_usuario=$1`,[user])).rows[0].subtotal;
+   if(Number(subtotal)<Number(coupon.compra_minima))throw fail(`Este cupón requiere una compra mínima de ${coupon.compra_minima} MXN.`);
+   await db.query('INSERT INTO carrito_cupon(id_usuario,id_cupon) VALUES($1,$2) ON CONFLICT(id_usuario) DO UPDATE SET id_cupon=EXCLUDED.id_cupon,seleccionado_en=CURRENT_TIMESTAMP',[user,id]);
+  }
+  res.json(await cart(db,user));
+ });
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
  ruta('get','/api/portal/cliente/pagos',async(req,res)=>{
   const result=await db.query('SELECT id_solicitud,estado,total,fecha FROM solicitud_pago WHERE id_usuario=$1 ORDER BY fecha DESC',[req.usuario.id_usuario]);
@@ -126,8 +169,8 @@ function instalar(app,db,ruta){
    if(!c.items.length||c.items.length>100||c.total<=0)throw fail('Revisa las prendas y el total de tu carrito.');
    if(c.items.some(item=>item.cantidad>item.existencia))throw fail('Cambió la disponibilidad. Revisa tu carrito.',409);
    const solicitud=(await db.query(
-    'INSERT INTO solicitud_pago(id_solicitud,id_usuario,id_cliente,items,total) VALUES($1,$2,$3,$4::jsonb,$5) RETURNING id_solicitud,estado,total',
-    [b.id_solicitud,user,req.usuario.id_cliente,JSON.stringify(c.items),c.total]
+    'INSERT INTO solicitud_pago(id_solicitud,id_usuario,id_cliente,items,total,id_cupon,descuento) VALUES($1,$2,$3,$4::jsonb,$5,$6,$7) RETURNING id_solicitud,estado,total',
+    [b.id_solicitud,user,req.usuario.id_cliente,JSON.stringify(c.items),c.total,c.cupon?.aplicable?c.cupon.id_cupon:null,c.descuento]
    )).rows[0];
    await db.query('COMMIT');
    res.status(202).json(solicitud);
@@ -151,7 +194,11 @@ function instalar(app,db,ruta){
     await db.query('COMMIT');
     return res.json({estado});
    }
-   const venta=(await db.query('INSERT INTO venta(id_cliente,id_usuario) VALUES($1,$2) RETURNING id_venta',[solicitud.id_cliente,solicitud.id_usuario])).rows[0];
+   if(solicitud.id_cupon){
+    const claim=(await db.query('SELECT redimido_en FROM cupon_cliente WHERE id_cliente=$1 AND id_cupon=$2 FOR UPDATE',[solicitud.id_cliente,solicitud.id_cupon])).rows[0];
+    if(!claim||claim.redimido_en)throw fail('El cupón ya no está disponible para esta compra.',409);
+   }
+   const venta=(await db.query('INSERT INTO venta(id_cliente,id_usuario,descuento) VALUES($1,$2,$3) RETURNING id_venta',[solicitud.id_cliente,solicitud.id_usuario,solicitud.descuento])).rows[0];
    for(const item of [...solicitud.items].sort((a,b)=>Number(a.id_variante)-Number(b.id_variante))){
     const updated=await db.query('UPDATE inventario SET existencia=existencia-$1 WHERE id_variante=$2 AND existencia>=$1 RETURNING existencia',[item.cantidad,item.id_variante]);
     if(!updated.rows.length)throw fail('Cambió la disponibilidad. Puedes rechazar la solicitud para que el cliente ajuste su carrito.',409);
@@ -162,7 +209,9 @@ function instalar(app,db,ruta){
    const folio='SIM-'+String(venta.id_venta).padStart(6,'0');
    await db.query('INSERT INTO factura(id_venta,folio) VALUES($1,$2)',[venta.id_venta,folio]);
    await db.query('INSERT INTO venta_simulada(id_venta,id_usuario,id_solicitud) VALUES($1,$2,$3)',[venta.id_venta,solicitud.id_usuario,id]);
+   if(solicitud.id_cupon)await db.query('UPDATE cupon_cliente SET redimido_en=CURRENT_TIMESTAMP,id_venta=$3 WHERE id_cliente=$1 AND id_cupon=$2',[solicitud.id_cliente,solicitud.id_cupon,venta.id_venta]);
    await db.query('DELETE FROM carrito_item WHERE id_usuario=$1',[solicitud.id_usuario]);
+   await db.query('DELETE FROM carrito_cupon WHERE id_usuario=$1',[solicitud.id_usuario]);
    await db.query("UPDATE solicitud_pago SET estado='aprobada',id_venta=$2,revisada_por=$3,revisada_en=CURRENT_TIMESTAMP WHERE id_solicitud=$1",[id,venta.id_venta,req.usuario.id_usuario]);
    await db.query('COMMIT');
    res.json({estado,folio,id_venta:venta.id_venta,total:Number(solicitud.total)});

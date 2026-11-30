@@ -28,9 +28,9 @@ async function cargarPagos() {
     actions.className = 'revision-actions';
     const feedback = textoPago('p','');
     feedback.setAttribute('role','status');
-    for (const [estado,label] of [['aprobada','Aprobar pago'],['rechazada','Rechazar pago']]) {
+    for (const [estado,label] of [['aprobada','Aprobar pago'],['rechazada','Negar pago']]) {
      const btn = textoPago('button',label);
-     btn.className = estado === 'aprobada' ? 'button' : 'button secondary';
+     btn.className = estado === 'aprobada' ? 'button' : 'button danger';
      btn.onclick = async () => {
       for (const button of actions.children) button.disabled = true;
       try {

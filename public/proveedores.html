@@ -15,7 +15,7 @@
     <link href="/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
 
     
-<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="supplier.css"><script src="app-shell.js" defer></script></head>
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="supplier.css"><script src="app-shell.js" defer></script><script src="supplier-permission.js" defer></script></head>
 
 <body class="app-page supplier-page"><div id="app-shell"></div><main class="main-content">
 
@@ -49,9 +49,19 @@
             </div>
         </div>
 
+        <section id="supplier-access" aria-live="polite">
+            <span class="eyebrow">PERMISO DE CATÁLOGO</span>
+            <h2 id="supplier-access-title">Comprobando permisos…</h2>
+            <p id="supplier-access-copy">La administración debe habilitar la carga de prendas para esta tienda.</p>
+            <div class="supplier-access-actions">
+                <button type="button" id="request-product-permission" class="button" hidden>Solicitar permiso de subida</button>
+                <a href="/proveedor.html" class="button secondary">Volver a Mi negocio</a>
+            </div>
+        </section>
+
         <div id="form-message" class="form-message" role="status" aria-live="polite"></div>
 
-        <form id="supplier-form">
+        <form id="supplier-form" hidden>
 
             <!-- SECCIÓN 1: DATOS DEL PROVEEDOR -->
             <section class="form-section">

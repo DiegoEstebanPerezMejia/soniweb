@@ -55,6 +55,7 @@ function instalarAdministracion(app,db,ruta){
      }
     }
     idUsuario=(await db.query('INSERT INTO usuario(nombre,nombre_usuario,correo,hash_contrasena,rol,id_proveedor) VALUES($1,$2,$3,$4,$5,$6) RETURNING id_usuario',[s.nombre,s.nombre_usuario,s.correo,s.hash_contrasena,s.rol,idProveedor])).rows[0].id_usuario;
+    if(s.rol==='proveedor')await db.query("INSERT INTO permiso_producto_proveedor(id_proveedor,puede_subir,estado_solicitud) VALUES($1,FALSE,'no_solicitado') ON CONFLICT(id_proveedor) DO NOTHING",[idProveedor]);
    }
    await db.query('UPDATE solicitud_acceso SET estado=$1,revisada_en=CURRENT_TIMESTAMP,revisada_por=$2,id_usuario_creado=$3 WHERE id_solicitud=$4',[req.body.decision==='aprobar'?'aprobada':'rechazada',req.usuario.id_usuario,idUsuario,s.id_solicitud]);
    await db.query('COMMIT');res.json({ok:true,estado:req.body.decision==='aprobar'?'aprobada':'rechazada'});
